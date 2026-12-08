@@ -18,7 +18,7 @@ The main API service for a travel agency web application, built with Node.js and
 
 ## Architecture
 
-Two services run side by side: this Node.js API and a Java currency-conversion service on Tomcat, each in its own Docker container and deployed as a separate Azure App Service. MongoDB stores flight data, booking data and the selected currency. All external API keys live in a `.env` file and are used server-side only — never in the client app.
+Two services run side by side: this Node.js API and a Java currency-conversion service on Tomcat, each in its own Docker container and deployed as a separate Azure App Service. MongoDB stores flight data, booking data and the selected currency. All external API keys live in environment variables and are used server-side only — never in the client app.
 
 ## Performance
 
@@ -31,5 +31,29 @@ Node.js, Express 4, Mongoose/MongoDB, Axios, dotenv, CORS, Docker
 ## Getting started
 
 1. Clone the repository.
-2. Create a `.env` file with your MongoDB connection string, port and external API keys.
+2. Copy `.env.example` to `.env` and fill in your own values (see below).
 3. Run `npm install`, then `npm start`. The API listens on the port in `.env` (default 3000).
+
+## Environment variables
+
+| Variable | Used for |
+| --- | --- |
+| `PORT` | Port the API listens on (default 3000) |
+| `MONGO_URI` | MongoDB Atlas connection string (includes the database username and password) — required |
+| `UNSPLASH_KEY` | Unsplash API — destination images |
+| `MAPQUEST_KEY` | MapQuest API — directions |
+| `FLICKR_KEY` | Flickr API (defined for future use; not currently used by the code) |
+| `OPEN_WEATHER_KEY` | OpenWeather API — weather |
+| `LOCATION_IQ_KEY` | LocationIQ API — nearby places |
+| `RAPID_API_KEY` | RapidAPI — place coordinates and nearby attractions |
+| `NINJA_KEY` | API Ninjas — airline logos |
+| `NINJA_URL` | API Ninjas base URL (`https://api.api-ninjas.com/v1/`) |
+| `CUR_CONV_URL` | Currency-conversion service base URL (set in the Dockerfile by default) |
+
+## Security notes
+
+- Never commit `.env` — it holds live API keys and database credentials. It is listed in `.gitignore` (and `.dockerignore`, so it is never baked into the Docker image either). Use `.env.example` as the template.
+- All keys are read from environment variables at runtime; none are hardcoded in the code.
+- The app fails to start with a clear error if `MONGO_URI` is missing, and logs a warning for any missing API key.
+- If a key was ever committed to the repo, rotate it in the provider’s dashboard — removing the file does not remove it from git history.
+- When deploying (e.g. Azure App Service), set these variables in the app’s Configuration / Application settings instead of shipping a `.env` file.
